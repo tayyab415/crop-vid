@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Video Trimmer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .crop-inputs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .resize-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .button-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .video-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .video-info.show {
+            display: block;
+        }
+
+        .video-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .video-info p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .video-info img {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .download-link:hover {
+            background: #218838;
+        }
+
+        .files-list {
+            margin-top: 20px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .file-item:hover {
+            background: #e9ecef;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .file-size {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.9em;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        .btn-download {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-small:hover {
+            opacity: 0.8;
+        }
+
+        .advanced-toggle {
+            cursor: pointer;
+            color: #667eea;
+            text-decoration: underline;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .advanced-options {
+            display: none;
+        }
+
+        .advanced-options.show {
+            display: block;
+        }
+
+        .checkbox-group {
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 YouTube Video Trimmer</h1>
+            <p>Download and edit specific time segments from YouTube videos</p>
+        </div>
+
+        <div class="content">
+            <!-- Status Messages -->
+            <div id="status" class="status"></div>
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Processing your video...</p>
+            </div>
+
+            <!-- Main Form -->
+            <div class="section">
+                <h2 class="section-title">Video Information</h2>
+                
+                <div class="form-group">
+                    <label for="url">YouTube URL</label>
+                    <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=...">
+                </div>
+
+                <button class="button button-secondary" onclick="getVideoInfo()">
+                    Get Video Info
+                </button>
+
+                <div id="videoInfo" class="video-info"></div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Time Range</h2>
+                
+                <div class="time-inputs">
+                    <div class="form-group">
+                        <label for="start">Start Time (seconds)</label>
+                        <input type="number" id="start" value="0" min="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="end">End Time (seconds)</label>
+                        <input type="number" id="end" value="10" min="0" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">📱 Crop for Social Media</h2>
+                
+                <div class="form-group">
+                    <label for="cropPreset">Crop Preset (Optional)</label>
+                    <select id="cropPreset" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1em;">
+                        <option value="">No Crop (Original)</option>
+                        <option value="9:16">📱 Vertical (9:16) - TikTok, Reels, Shorts</option>
+                        <option value="1:1">⬛ Square (1:1) - Instagram Feed</option>
+                        <option value="4:5">📐 Portrait (4:5) - Instagram Feed</option>
+                        <option value="16:9">🖥️ Landscape (16:9) - YouTube, TV</option>
+                        <option value="4:3">📺 Classic (4:3) - Old TV</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cropPosition">Crop Position</label>
+                    <select id="cropPosition" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1em;">
+                        <option value="center">Center</option>
+                        <option value="top">Top</option>
+                        <option value="bottom">Bottom</option>
+                        <option value="left">Left</option>
+                        <option value="right">Right</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section">
+                <a class="advanced-toggle" onclick="toggleAdvanced()">
+                    ⚙️ More Options (Optional)
+                </a>
+
+                <div id="advancedOptions" class="advanced-options">
+
+                    <div class="checkbox-group" style="margin-top: 15px;">
+                        <label>
+                            <input type="checkbox" id="enableResize" onchange="toggleResize()">
+                            Enable Resize
+                        </label>
+                    </div>
+
+                    <div id="resizeSection" style="display: none;">
+                        <label>Resize Dimensions (width, height)</label>
+                        <div class="resize-inputs">
+                            <input type="number" id="resize_width" placeholder="Width" value="1280">
+                            <input type="number" id="resize_height" placeholder="Height" value="720">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 15px;">
+                        <label for="fade_in">Fade In Duration (seconds)</label>
+                        <input type="number" id="fade_in" value="0" min="0" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fade_out">Fade Out Duration (seconds)</label>
+                        <input type="number" id="fade_out" value="0" min="0" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="speed">Speed Multiplier (1.0 = normal)</label>
+                        <input type="number" id="speed" value="1.0" min="0.1" max="5.0" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <button class="button" onclick="downloadVideo()">
+                Download & Process Video
+            </button>
+
+            <div id="downloadSection"></div>
+        </div>
+
+        <div class="content" style="border-top: 2px solid #e0e0e0;">
+            <h2 class="section-title">Downloaded Files</h2>
+            <button class="button button-secondary" onclick="loadFiles()">
+                Refresh File List
+            </button>
+            <div id="filesList" class="files-list"></div>
+        </div>
+    </div>
+
+    <script>
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type} show`;
+            setTimeout(() => {
+                statusDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        function showLoading(show = true) {
+            const loadingDiv = document.getElementById('loading');
+            loadingDiv.classList.toggle('show', show);
+        }
+
+        function toggleAdvanced() {
+            const options = document.getElementById('advancedOptions');
+            options.classList.toggle('show');
+        }
+
+        function toggleCrop() {
+            const enabled = document.getElementById('enableCrop').checked;
+            document.getElementById('cropSection').style.display = enabled ? 'block' : 'none';
+        }
+
+        function toggleResize() {
+            const enabled = document.getElementById('enableResize').checked;
+            document.getElementById('resizeSection').style.display = enabled ? 'block' : 'none';
+        }
+
+        async function getVideoInfo() {
+            const url = document.getElementById('url').value;
+            
+            if (!url) {
+                showStatus('Please enter a YouTube URL', 'error');
+                return;
+            }
+
+            showLoading(true);
+            
+            try {
+                const response = await fetch('/api/video-info', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await response.json();
+                showLoading(false);
+
+                if (data.success) {
+                    const info = data.info;
+                    const infoDiv = document.getElementById('videoInfo');
+                    infoDiv.innerHTML = `
+                        <h3>📹 ${info.title}</h3>
+                        <p><strong>Duration:</strong> ${info.duration} seconds (${Math.floor(info.duration / 60)}:${(info.duration % 60).toString().padStart(2, '0')})</p>
+                        <p><strong>Uploader:</strong> ${info.uploader}</p>
+                        ${info.view_count ? `<p><strong>Views:</strong> ${info.view_count.toLocaleString()}</p>` : ''}
+                        ${info.thumbnail ? `<img src="${info.thumbnail}" alt="Thumbnail">` : ''}
+                    `;
+                    infoDiv.classList.add('show');
+                    
+                    // Set end time to video duration
+                    document.getElementById('end').value = Math.min(info.duration, 60);
+                    
+                    showStatus('Video info loaded successfully!', 'success');
+                } else {
+                    showStatus(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showLoading(false);
+                showStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function downloadVideo() {
+            const url = document.getElementById('url').value;
+            const start = parseFloat(document.getElementById('start').value);
+            const end = parseFloat(document.getElementById('end').value);
+
+            if (!url) {
+                showStatus('Please enter a YouTube URL', 'error');
+                return;
+            }
+
+            if (start >= end) {
+                showStatus('End time must be greater than start time', 'error');
+                return;
+            }
+
+            showLoading(true);
+
+            const payload = { url, start, end };
+
+            // Add crop preset if selected
+            const cropPreset = document.getElementById('cropPreset').value;
+            if (cropPreset) {
+                payload.crop_preset = cropPreset;
+                payload.crop_position = document.getElementById('cropPosition').value;
+            }
+
+            // Add resize if enabled
+            const resizeCheckbox = document.getElementById('enableResize');
+            if (resizeCheckbox && resizeCheckbox.checked) {
+                payload.resize = [
+                    parseInt(document.getElementById('resize_width').value),
+                    parseInt(document.getElementById('resize_height').value)
+                ];
+            }
+
+            // Add fade and speed options
+            const fadeInElem = document.getElementById('fade_in');
+            const fadeOutElem = document.getElementById('fade_out');
+            const speedElem = document.getElementById('speed');
+            
+            if (fadeInElem) {
+                const fadeIn = parseFloat(fadeInElem.value);
+                if (fadeIn > 0) payload.fade_in = fadeIn;
+            }
+            
+            if (fadeOutElem) {
+                const fadeOut = parseFloat(fadeOutElem.value);
+                if (fadeOut > 0) payload.fade_out = fadeOut;
+            }
+            
+            if (speedElem) {
+                const speed = parseFloat(speedElem.value);
+                if (speed !== 1.0) payload.speed = speed;
+            }
+
+            try {
+                const response = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                showLoading(false);
+
+                if (data.success) {
+                    const downloadSection = document.getElementById('downloadSection');
+                    const fileSizeMB = (data.file_size / 1024 / 1024).toFixed(2);
+                    
+                    downloadSection.innerHTML = `
+                        <div class="status success show">
+                            <strong>✅ Success!</strong><br>
+                            File: ${data.filename}<br>
+                            Size: ${fileSizeMB} MB<br>
+                            <a href="${data.download_url}" class="download-link">📥 Download Video</a>
+                        </div>
+                    `;
+                    
+                    showStatus('Video processed successfully!', 'success');
+                    loadFiles();
+                } else {
+                    showStatus(`Error: ${data.error}`, 'error');
+                    console.error(data.traceback);
+                }
+            } catch (error) {
+                showLoading(false);
+                showStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function loadFiles() {
+            try {
+                const response = await fetch('/api/files');
+                const data = await response.json();
+
+                if (data.success) {
+                    const filesList = document.getElementById('filesList');
+                    
+                    if (data.files.length === 0) {
+                        filesList.innerHTML = '<p style="color: #999; padding: 20px 0;">No files yet. Download a video to get started!</p>';
+                        return;
+                    }
+
+                    filesList.innerHTML = data.files.map(file => {
+                        const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+                        return `
+                            <div class="file-item">
+                                <div class="file-info">
+                                    <div class="file-name">${file.name}</div>
+                                    <div class="file-size">${sizeMB} MB</div>
+                                </div>
+                                <div class="file-actions">
+                                    <a href="${file.url}" class="btn-small btn-download" download>Download</a>
+                                    <button class="btn-small btn-delete" onclick="deleteFile('${file.name}')">Delete</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error loading files:', error);
+            }
+        }
+
+        async function deleteFile(filename) {
+            if (!confirm(`Delete ${filename}?`)) return;
+
+            try {
+                const response = await fetch(`/api/delete/${filename}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('File deleted successfully', 'success');
+                    loadFiles();
+                } else {
+                    showStatus(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Load files on page load
+        window.onload = () => {
+            loadFiles();
+        };
+    </script>
+</body>
+</html>
